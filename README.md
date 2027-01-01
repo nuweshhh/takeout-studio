@@ -1,7 +1,7 @@
 <div align="center">
   <img src="src-tauri/icons/128x128.png" alt="Takeout Studio icon" width="88" height="88" />
   <h1>Takeout Studio</h1>
-  <p><strong>A local-first desktop utility for Windows, macOS, and Linux that restores, audits, deduplicates, and exports Google Photos Takeout archives—straight from multiple folders, <code>.zip</code>, or <code>.tgz</code> / <code>.tar.gz</code> archives.</strong></p>
+  <p><strong>A high-speed, local-first desktop utility for Windows, macOS, and Linux that restores, audits, deduplicates, and exports Google Photos Takeout archives—streaming directly from multiple folders, <code>.zip</code>, or <code>.tgz</code> / <code>.tar.gz</code> archives 3–5× faster than extract-then-process tools with zero temp scratch space.</strong></p>
 
   <p>
     <img src="https://img.shields.io/badge/version-1.0.0-111111?style=flat-square" alt="Version 1.0.0" />
@@ -19,7 +19,7 @@
   </p>
 </div>
 
-<p><strong>A high-speed, local-first desktop utility for Windows, macOS, and Linux that restores, audits, deduplicates, and exports Google Photos Takeout archives—streaming directly from multiple folders, <code>.zip</code>, or <code>.tgz</code> / <code>.tar.gz</code> archives 3–5× faster than extract-then-process tools with zero temp scratch space.</strong></p>
+> **Local-first & read-only by design:** Your original Takeout folders, `.zip`, and `.tgz` archives are never modified, renamed, or deleted. Scanning, deduplication, offline GPS timezone lookup, and EXIF restoration run 100% locally on your machine—zero photo, video, coordinate, or metadata uploads ever happen.
 
 ---
 
