@@ -145,17 +145,36 @@ If you discover a security bug, path-validation issue, or data-loss edge case, p
 
 ## Tested at Scale (200,000-File Stress Test)
 
-Before releasing `v1.0.0`, Takeout Studio was stress-tested against a synthetic **200,000-file Multi-ZIP Google Takeout archive** generated with `scripts/gen_stress_takeout.py` (~100,000 valid media files + ~100,000 JSON sidecars split across 10 `.zip` parts, including cross-ZIP sidecar splits, exact album duplicates, 46-char truncated JSONs, UTF-8 BOMs, wrong-extension PNGs saved as `.jpg`, 0-byte corrupted files, `Trash/` entries, and suspicious `1970` timestamps):
+## Benchmarks & Scale Testing
 
-| Stage | Observed Result (Windows 11, NVMe SSD) |
-| :--- | :--- |
-| **Auditing media & matching sidecars** | **~11 seconds** |
-| **Checking duplicates (`BLAKE3`)** | **~1 second** |
-| **Preparing export (deduplicating + JSON parsing + offline GPS timezones)** | **~13 seconds** |
-| **Extracting & writing metadata (ExifTool + album hardlinks + checkpoints)** | **~8 minutes** (~205–230 files/s) |
-| **Final export outcome** | **99,201** metadata written · **2,799** skipped · **2,000** album hardlinks (`0` extra space) · **0 errors** |
+Takeout Studio streams directly from multi-part `.zip` / `.tgz` archives through a disk-aware parallel `exiftool -stay_open` pool—eliminating the slow extract-to-temp-folder step and redundant disk writes.
 
-> *Note: This benchmark uses minimal valid JPEGs/PNGs to isolate and stress per-file indexing, cross-ZIP matching, memory/stack safety, `BLAKE3` deduplication, album hardlinking, checkpointing, and long-running ExifTool worker stability. Real multi-hundred-GB libraries additionally scale with sequential disk I/O throughput.*
+**Test hardware:** Intel Core i5-12500H · 16 GB DDR4-3200 · NVMe Gen 4 SSD · Windows 11.
+**Baseline compared:** [GooglePhotosTakeoutHelper_Neo (GPTH Neo)](https://github.com/Xentraxx/GooglePhotosTakeoutHelper_Neo), one of the most active and capable GPTH forks.
+
+### 1. Real-World Multi-ZIP Library (10 ZIPs · 9.99 GB · ~1,058 files)
+
+| Metric | Takeout Studio v1.0.0 | GPTH Neo |
+| :--- | :--- | :--- |
+| **Archive extraction** | **0s** *(direct ZIP streaming)* | 2m 37s |
+| **Scan, match & EXIF export** | **1m 06s** *(~1s scan + 1m 05s export)* | 0m 46s |
+| **Total end-to-end time** | **1m 06s (~3.1× faster)** | **3m 23s** |
+| **Extra temp disk space required** | **0 GB** | ~10 GB |
+
+### 2. 200,000-File Multi-ZIP Stress Test (`scripts/gen_stress_takeout.py`)
+
+Tested on a 10-part Multi-ZIP archive (~100,000 valid JPEGs/PNGs + ~100,000 JSON sidecars, including cross-ZIP sidecar splits, album duplicates, 46-char truncations, UTF-8 BOMs, wrong-extension PNGs saved as `.jpg`, 0-byte files, `Trash/`, and `1970` timestamps):
+
+| Stage / Metric | Takeout Studio v1.0.0 | GPTH Neo |
+| :--- | :--- | :--- |
+| **Auditing & sidecar matching** | **~11 seconds** | — |
+| **`BLAKE3` duplicate check** | **~1 second** | — |
+| **Preparing export (dedup + JSON + offline GPS timezones)** | **~13 seconds** | — |
+| **Extracting & writing metadata** | **~8 minutes** (~205–230 files/s) | 45m 26s *(processing only; excludes ZIP extraction)* |
+| **Total end-to-end time** | **~8m 25s (>5.4× faster)** | **45m 26s + unzip time** |
+| **Outcome** | **99,201** written · **2,799** skipped · **2,000** zero-space album hardlinks · **0 errors** | — |
+
+> *Why it's faster:* Per-source ZIP batching opens each `.zip` central directory once instead of unpacking to disk; `BLAKE3` hashing and an $O(1)$ `SidecarIndex` run natively in Rust; and up to 8 persistent `exiftool -stay_open` workers write metadata in parallel on SSDs. You can reproduce the 200k test yourself using `scripts/gen_stress_takeout.py`.
 
 ---
 
