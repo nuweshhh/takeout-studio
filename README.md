@@ -19,7 +19,7 @@
   </p>
 </div>
 
-> **Local-first & read-only by design:** Your original Takeout folders, `.zip`, and `.tgz` archives are never modified, renamed, or deleted. Scanning, deduplication, offline GPS timezone lookup, and EXIF restoration run 100% locally on your machine—zero photo, video, coordinate, or metadata uploads ever happen.
+<p><strong>A high-speed, local-first desktop utility for Windows, macOS, and Linux that restores, audits, deduplicates, and exports Google Photos Takeout archives—streaming directly from multiple folders, <code>.zip</code>, or <code>.tgz</code> / <code>.tar.gz</code> archives 3–5× faster than extract-then-process tools with zero temp scratch space.</strong></p>
 
 ---
 
